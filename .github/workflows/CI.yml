@@ -17,26 +17,19 @@ jobs:
       GRAPHQL_API_URL: https://api.tsinghua.app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # pnpm goes first so setup-node can cache its store.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - id: get-store-path
-        run: echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.get-store-path.outputs.STORE_PATH }}
-          key: pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            pnpm-store-
-            pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
+          cache: pnpm
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ github.workspace }}/.next/cache
-          key: nextjs-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            nextjs-
-            nextjs-${{ hashFiles('pnpm-lock.yaml') }}
+          # A source change saves a new cache; it starts from the last one built with
+          # the same dependencies.
+          key: nextjs-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('**/*.[jt]s', '**/*.[jt]sx') }}
+          restore-keys: nextjs-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Install
         run: pnpm install --frozen-lockfile
       # Only codegen gets the admin secret, not install, lint or build.
@@ -49,11 +42,13 @@ jobs:
       - name: Build
         run: pnpm build
 
-  # Publishes ghcr.io/<repo>/thursday as :<commit> and :latest.
+  # Builds the image and smoke-tests it read-only, with no capabilities, on every
+  # run. On pushes to main it also publishes ghcr.io/<repo>/thursday as :<commit>
+  # and :latest. Codegen needs the admin secret, so pull requests from forks, which
+  # get no secrets, fail here.
   image:
-    name: Build and push the image
+    name: Build, test and push the image
     needs: [check]
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -69,12 +64,51 @@ jobs:
           echo "image=ghcr.io/${GITHUB_REPOSITORY,,}/thursday" >> "$GITHUB_OUTPUT"
           echo "rev=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+      - name: Build for the smoke test
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          pull: true
+          load: true
+          tags: smoke
+          build-args: GRAPHQL_API_URL=https://api.tsinghua.app
+          secrets: graphql_admin_secret=${{ secrets.GRAPHQL_ADMIN_SECRET }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      # Pages that need the GraphQL API or the auth settings are left out; these are
+      # rendered at build time or answered by the proxy.
+      - name: Smoke test
+        run: |
+          docker run -d --name smoke -p 3000:3000 --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --tmpfs /tmp --tmpfs /app/.next/cache \
+            -e BASE_URL=http://localhost:3000 smoke
+          for _ in $(seq 30); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' smoke)" = healthy ] && break; sleep 1
+          done
+          [ "$(docker inspect -f '{{.State.Health.Status}}' smoke)" = healthy ] || { docker logs smoke; exit 1; }
+          # The app's files belong to root; only .next/cache is the node user's.
+          [ "$(docker exec smoke stat -c %U /app/server.js)" = root ]
+          [ "$(docker run --rm --entrypoint stat smoke -c %U /app/.next/cache)" = node ]
+          expect() {
+            code=$(curl -so /dev/null -w '%{http_code}' "localhost:3000$2")
+            echo "$2 -> $code"
+            [ "$code" = "$1" ] || { docker logs smoke; exit 1; }
+          }
+          expect 200 /
+          expect 200 /learnX
+          expect 301 /coursex
+          [ "$(curl -so /dev/null -w '%{redirect_url}' localhost:3000/coursex)" = http://localhost:3000/courses ]
+          expect 200 /favicon.ico
+          expect 200 /manifest.json
+          expect 404 /missing
+      - if: github.event_name == 'push'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - if: github.event_name == 'push'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           pull: true
@@ -88,7 +122,8 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       # Keeps the newest 10 commit tags; untagged leftovers of earlier pushes are deleted.
-      - uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+      - if: github.event_name == 'push'
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
           package: ${{ github.event.repository.name }}/thursday
           keep-n-tagged: 10
