@@ -39,29 +39,20 @@ const isPlausibleSemester = (id: string, now: Date) => {
 };
 
 /** Returns the course, cleaned up, or null when it doesn't look like a real one. */
-export const parseCourse = (
-  value: unknown,
-  now = new Date(),
-): UploadedCourse | null => {
+export const parseCourse = (value: unknown, now = new Date()): UploadedCourse | null => {
   if (typeof value !== "object" || value === null) return null;
   const c = value as Record<string, unknown>;
 
   const id = typeof c.id === "string" && ID.test(c.id) ? c.id : null;
-  const teacherId =
-    typeof c.teacherId === "string" && ID.test(c.teacherId)
-      ? c.teacherId
-      : null;
-  const number =
-    typeof c.number === "string" && ID.test(c.number) ? c.number : null;
+  const teacherId = typeof c.teacherId === "string" && ID.test(c.teacherId) ? c.teacherId : null;
+  const number = typeof c.number === "string" && ID.test(c.number) ? c.number : null;
   const semesterId =
     typeof c.semesterId === "string" && isPlausibleSemester(c.semesterId, now)
       ? c.semesterId
       : null;
   // Some sections are numbered far past 1000.
   const index =
-    Number.isInteger(c.index) &&
-    (c.index as number) >= 0 &&
-    (c.index as number) <= 2147483647
+    Number.isInteger(c.index) && (c.index as number) >= 0 && (c.index as number) <= 2147483647
       ? (c.index as number)
       : null;
   const name = text(c.name, 100, false);

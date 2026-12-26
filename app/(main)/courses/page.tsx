@@ -45,10 +45,7 @@ const CourseX: React.FC<{
   const allSemestersResponse = await client.request(
     graphql(/* GraphQL */ `
       query GetAllSemesters {
-        course_aggregate(
-          distinct_on: semester_id
-          order_by: { semester_id: desc }
-        ) {
+        course_aggregate(distinct_on: semester_id, order_by: { semester_id: desc }) {
           aggregate {
             count(columns: semester_id, distinct: true)
           }
@@ -59,9 +56,7 @@ const CourseX: React.FC<{
       }
     `),
   );
-  const allSemesters = allSemestersResponse.course_aggregate.nodes.map(
-    (node) => node.semester_id,
-  );
+  const allSemesters = allSemestersResponse.course_aggregate.nodes.map((node) => node.semester_id);
 
   const selectedSemesterCourseCountResponse = await client.request(
     graphql(/* GraphQL */ `
@@ -140,7 +135,9 @@ const CourseX: React.FC<{
             <tr>
               <th className="w-20">教师</th>
               <th className="w-11/12">课程</th>
-              <th className="w-20"></th>
+              <th className="w-20">
+                <span className="sr-only">详情</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -151,16 +148,11 @@ const CourseX: React.FC<{
                   {course.name}
                   <br />
                   <span className="text-[0.875em]">
-                    {course.englishName === course.name
-                      ? null
-                      : course.englishName}
+                    {course.englishName === course.name ? null : course.englishName}
                   </span>
                 </td>
                 <td className="text-right">
-                  <Link
-                    className="btn btn-sm whitespace-nowrap"
-                    href={`/courses/${course.id}`}
-                  >
+                  <Link className="btn btn-sm whitespace-nowrap" href={`/courses/${course.id}`}>
                     详情
                   </Link>
                 </td>
@@ -170,9 +162,7 @@ const CourseX: React.FC<{
         </table>
       )}
       {courses?.length === MAX_RESULTS && (
-        <p className="pt-4 text-sm italic">
-          仅显示前 {MAX_RESULTS} 门课程，请输入更具体的关键词。
-        </p>
+        <p className="pt-4 text-sm italic">仅显示前 {MAX_RESULTS} 门课程，请输入更具体的关键词。</p>
       )}
     </main>
   );

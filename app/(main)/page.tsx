@@ -24,16 +24,8 @@ const Home: React.FC = () => {
         <p>星期四大学信息化建设推进计划</p>
       </div>
       <div className="w-full py-10 space-y-4 flex flex-col items-center">
-        <FeatureCard
-          title="courseX"
-          description="课程信息共享计划"
-          url="/courses"
-        />
-        <FeatureCard
-          title="learnX"
-          description="网络学堂新选择"
-          url="/learnX"
-        />
+        <FeatureCard title="courseX" description="课程信息共享计划" url="/courses" />
+        <FeatureCard title="learnX" description="网络学堂新选择" url="/learnX" />
       </div>
     </main>
   );
