@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { GraphQLClient } from "graphql-request";
 import { graphql } from "gql";
+import { createClient } from "lib/graphql";
 import { MAX_COURSES, parseCourse, type UploadedCourse } from "lib/learnxCourses";
 
 // learnX uploads each user's course list here. Only courses that pass the checks in
@@ -32,12 +32,10 @@ const clientIp = (req: Request) =>
   "unknown";
 
 // Writes with the learnx role's permissions.
-const learnxClient = new GraphQLClient(`${process.env.GRAPHQL_API_URL}/v1/graphql`, {
-  headers: {
-    "x-hasura-admin-secret": process.env.GRAPHQL_ADMIN_SECRET!,
-    "x-hasura-role": "learnx",
-    "x-hasura-user-id": process.env.LEARNX_USER_ID!,
-  },
+const learnxClient = createClient(`${process.env.GRAPHQL_API_URL}/v1/graphql`, {
+  "x-hasura-admin-secret": process.env.GRAPHQL_ADMIN_SECRET!,
+  "x-hasura-role": "learnx",
+  "x-hasura-user-id": process.env.LEARNX_USER_ID!,
 });
 
 // The same mutation learnX sends.

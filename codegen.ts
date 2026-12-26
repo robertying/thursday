@@ -24,6 +24,8 @@ const config: CodegenConfig = {
     },
   },
   config: {
+    // Documents are plain strings, so the app doesn't load the graphql package.
+    documentMode: "string",
     scalars: {
       timestamptz: "string",
       uuid: "string",
