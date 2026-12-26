@@ -1,16 +1,15 @@
 {
   "name": "thursday",
   "private": true,
-  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0",
   "scripts": {
     "codegen": "graphql-codegen --config codegen.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "oxlint",
+    "format": "oxfmt"
   },
   "dependencies": {
-    "@eslint/eslintrc": "3.3.7",
     "@graphql-codegen/cli": "8.0.0",
     "@graphql-codegen/client-preset": "7.0.1",
     "@graphql-typed-document-node/core": "3.3.0",
@@ -21,21 +20,18 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@typescript/native": "npm:typescript@7.1.2",
     "babel-plugin-react-compiler": "1.0.0",
     "daisyui": "5.8.3",
     "dotenv": "18.0.10",
     "encoding": "0.1.14",
-    "eslint": "10.17.0",
-    "eslint-config-next": "16.5.3",
-    "eslint-config-prettier": "10.2.0",
     "graphql": "17.1.0",
     "graphql-request": "7.4.0",
     "hast-util-sanitize": "5.0.2",
     "jsonwebtoken": "9.0.3",
     "next": "16.5.3",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
     "postcss": "8.5.35",
-    "prettier": "3.10.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "rehype-external-links": "3.0.0",
@@ -47,7 +43,8 @@
     "remark-rehype": "11.1.2",
     "sharp": "0.35.6",
     "tailwindcss": "4.3.5",
-    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "typescript": "7.1.2",
     "unified": "11.0.5"
-  }
+  },
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0"
 }

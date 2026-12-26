@@ -17,18 +17,10 @@ const BreadCrumbs: React.FC = () => {
           </li>
         )}
         {segments?.[0] === "courses" && (
-          <li>
-            {segments.length === 1 ? (
-              "courseX"
-            ) : (
-              <Link href="/courses">courseX</Link>
-            )}
-          </li>
+          <li>{segments.length === 1 ? "courseX" : <Link href="/courses">courseX</Link>}</li>
         )}
         {segments?.[0] === "learnX" && <li>learnX</li>}
-        {segments?.[0] === "courses" && segments.length === 2 && (
-          <li>课程详情</li>
-        )}
+        {segments?.[0] === "courses" && segments.length === 2 && <li>课程详情</li>}
       </ul>
     </div>
   );

@@ -10,10 +10,7 @@ export async function POST(req: Request) {
   }
 
   if (typeof refreshToken !== "string" || !refreshToken) {
-    return NextResponse.json(
-      { error: "Missing refresh token" },
-      { status: 422 },
-    );
+    return NextResponse.json({ error: "Missing refresh token" }, { status: 422 });
   }
 
   try {

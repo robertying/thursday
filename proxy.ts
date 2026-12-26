@@ -11,10 +11,7 @@ export function proxy(req: NextRequest) {
   const url = req.nextUrl.pathname.toLowerCase();
 
   if (redirects[url]) {
-    const response = NextResponse.redirect(
-      process.env.BASE_URL + redirects[url],
-      301,
-    );
+    const response = NextResponse.redirect(process.env.BASE_URL + redirects[url], 301);
     return response;
   }
 

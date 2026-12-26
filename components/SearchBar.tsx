@@ -14,9 +14,7 @@ const SearchBar: React.FC<{
 
   const [query, setQuery] = useState(initialQuery);
 
-  const handleSemesterChange = (
-    event: React.ChangeEvent<HTMLSelectElement>,
-  ) => {
+  const handleSemesterChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("s", event.target.value);
     window.location.search = params.toString();
@@ -58,11 +56,7 @@ const SearchBar: React.FC<{
           value={query}
           onChange={handleQueryChange}
         />
-        <button
-          className="btn btn-primary px-6"
-          type="submit"
-          disabled={!query}
-        >
+        <button className="btn btn-primary px-6" type="submit" disabled={!query}>
           搜索
         </button>
       </div>

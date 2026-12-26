@@ -11,18 +11,10 @@ export const metadata = {
   manifest: "/manifest.json",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-cmn-Hans">
-      <body
-        data-color-mode="auto"
-        data-light-theme="light"
-        data-dark-theme="dark"
-      >
+      <body data-color-mode="auto" data-light-theme="light" data-dark-theme="dark">
         <div className="mx-auto prose dark:prose-invert prose-base sm:prose-lg md:prose-lg lg:prose-lg xl:prose-xl 2xl:prose-xl">
           <BreadCrumbs />
           {children}

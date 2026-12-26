@@ -32,12 +32,7 @@ const LearnX: React.FC = async () => {
     )
     .replace(/(href="#)([^"]*)"/gi, `$1user-content-$2"`);
 
-  return (
-    <article
-      className="markdown-body"
-      dangerouslySetInnerHTML={{ __html: content }}
-    />
-  );
+  return <article className="markdown-body" dangerouslySetInnerHTML={{ __html: content }} />;
 };
 
 export default LearnX;
