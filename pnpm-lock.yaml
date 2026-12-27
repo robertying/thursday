@@ -234,9 +234,6 @@ importers:
       graphql:
         specifier: 17.1.0
         version: 17.1.0
-      graphql-request:
-        specifier: 7.4.0
-        version: 7.4.0(graphql@17.1.0)
       hast-util-sanitize:
         specifier: 5.0.2
         version: 5.0.2
@@ -1944,11 +1941,6 @@ packages:
     peerDependenciesMeta:
       cosmiconfig-toml-loader:
         optional: true
-
-  graphql-request@7.4.0:
-    resolution: {integrity: sha512-xfr+zFb/QYbs4l4ty0dltqiXIp07U6sl+tOKAb0t50/EnQek6CVVBLjETXi+FghElytvgaAWtIOt3EV7zLzIAQ==}
-    peerDependencies:
-      graphql: 14 - 16
 
   graphql-tag@2.13.0:
     resolution: {integrity: sha512-8M0RhYj4TYS3K5e1TfplDa5x4MEHf0/RbXYfG/Y9ltWtaMr6OxFaaAZoEV8sdUadaQMkV9ACEmmLSnxTA8DAPw==}
@@ -4198,11 +4190,6 @@ snapshots:
       - crossws
       - typescript
       - ws
-
-  graphql-request@7.4.0(graphql@17.1.0):
-    dependencies:
-      '@graphql-typed-document-node/core': 3.3.0(graphql@17.1.0)
-      graphql: 17.1.0
 
   graphql-tag@2.13.0(graphql@17.1.0):
     dependencies:
